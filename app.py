@@ -7,6 +7,7 @@ import altair as alt
 import numpy as np
 import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as components
 
 st.set_page_config(page_title="Eurus Finance Lab", page_icon="📈", layout="wide")
 st.title("Eurus Finance Lab")
@@ -56,11 +57,21 @@ def get_source(indicator):
 
 with st.sidebar:
     st.header("Data Lab")
-    page = st.radio("模块 / Module", ["股票与风险分析 (模拟)", "宏观经济数据 (真实)", "项目与数据说明"])
+    page = st.radio("模块 / Module", ["全球市场行情 / Market Monitor", "股票与风险分析 (模拟)", "宏观经济数据 (真实)", "项目与数据说明"])
     st.divider()
     st.caption("Public edition · Educational portfolio project")
 
-if page == "股票与风险分析 (模拟)":
+if page == "全球市场行情 / Market Monitor":
+    st.subheader("全球市场行情 / Global Market Monitor")
+    st.caption("行情由 TradingView 官方组件直接提供；交易所、经纪商报价及市场时段会影响数据延迟。并非所有标的均支持网站展示。")
+    st.markdown("**选择分类以观察市场：** 全球指数参考报价、中国及香港、ETF、外汇、风险与商品、美股、数字资产。点击标的查看行情图表。")
+    components.html("""<style>html,body{margin:0;padding:0;width:100%;height:100%;} tv-market-overview{display:block;width:100%;height:590px;}</style>
+<script type="module" src="https://widgets.tradingview-widget.com/w/en/tv-market-overview.js"></script>
+<tv-market-overview symbol-sectors='[{"sectionName":"US & global","symbols":["FOREXCOM:SPXUSD","FOREXCOM:NSXUSD","FOREXCOM:DJI","FOREXCOM:UKXGBP"]},{"sectionName":"China & HK","symbols":["SSE:000300","INDEX:HSI","SSE:513100"]},{"sectionName":"ETF","symbols":["NASDAQ:QQQ","AMEX:SPY","SSE:513100"]},{"sectionName":"FX","symbols":["TVC:DXY","OANDA:USDCNH","OANDA:EURUSD","OANDA:USDJPY"]},{"sectionName":"Risk & commodities","symbols":["TVC:VIX","OANDA:XAUUSD","TVC:USOIL","TVC:SILVER"]},{"sectionName":"US stocks","symbols":["NASDAQ:AAPL","NASDAQ:NVDA","NASDAQ:TSLA","NASDAQ:ADBE"]},{"sectionName":"Crypto","symbols":["BITSTAMP:BTCUSD","BITSTAMP:ETHUSD","CRYPTO:XRPUSD"]}]'></tv-market-overview>""", height=620, scrolling=True)
+    st.caption("FOREXCOM 的指数报价、TVC 商品及部分风险指标属于参考报价或 CFD；并非交易所官方指数或期货结算价。USD/CNH 是离岸人民币。行情展示不作为交易或下单依据。")
+    st.markdown("[TradingView 官方行情](https://www.tradingview.com/markets/) · [组件可用市场及数据授权](https://www.tradingview.com/widget-docs/markets/) · [数据延迟说明](https://www.tradingview.com/widget-docs/faq/data/)")
+    st.caption("组件由访问者浏览器直接加载；若未显示行情，请检查网络或使用上述官方链接。本站不下载或转售组件数据。")
+elif page == "股票与风险分析 (模拟)":
     st.subheader("股票走势与风险 / Market Analytics")
     st.warning("教学模拟数据：所有价格、成交量与组合名称均为程序生成，并非真实股票行情。")
     a,b = st.columns([2,1])
@@ -126,7 +137,7 @@ elif page == "宏观经济数据 (真实)":
         st.error("暂时无法获取世界银行数据。请稍后重试或调整筛选范围；不以模拟数据冒充真实数据。")
 else:
     st.subheader("项目说明 / About")
-    st.markdown("Finance Lab 是学习金融数据分析、Python 编程和宏观经济学的公开项目。股票页面使用确定性模拟数据，宏观页面通过世界银行免费接口按需获取数据。")
+    st.markdown("Finance Lab 是学习金融数据分析、Python 编程和宏观经济学的公开项目。全球市场页面使用 TradingView 官方嵌入组件；风险分析页面使用确定性模拟数据，宏观页面通过世界银行免费接口按需获取数据。")
     st.markdown("**公开版安全原则：** 不要求访问者输入账户或密码，不使用个人 Tushare Token，不展示真实 Tushare 行情。World Bank 数据按指标元数据和数据集许可使用并标注来源。")
     st.markdown("[World Bank WDI](https://databank.worldbank.org/source/world-development-indicators) · [数据使用条款](https://data.worldbank.org/summary-terms-of-use)")
 
