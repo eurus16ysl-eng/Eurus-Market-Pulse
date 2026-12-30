@@ -280,11 +280,8 @@ if page == "market":
     tv_embed("market-overview",GLOBAL,height=590)
     st.markdown(L("### 主要市场比较","### Major market comparisons"))
     compare_note()
-    left,right=st.columns(2)
-    with left:
-        render_comparison("us",460)
-    with right:
-        render_comparison("china",460)
+    render_comparison("us",505)
+    render_comparison("china",505)
     st.caption(L("更多跨地区、行业、资产类别的多线图，请打开「多指标比较图」；个股OHLC及成交量请打开「交互式K线与技术分析」。",
                  "For region, sector and asset-class comparisons, open Benchmark Comparisons. For individual OHLC and volume, open Interactive Candlestick Charts."))
     tv_note()
@@ -294,12 +291,17 @@ elif page == "compare":
     compare_note()
     selected=st.multiselect(L("选择要显示的对比图（可同时选择多个）","Choose comparison charts (multiple selections)"),list(COMPARE),
                             default=["us","china","world","assets"],format_func=lambda k:COMPARE[k][0],key="comparisons")
+    compact=st.toggle(L("并排紧凑视图","Compact side-by-side view"),value=False,key="comparison_layout")
     if selected:
-        for i in range(0,len(selected),2):
-            cols=st.columns(2)
-            for col,key in zip(cols,selected[i:i+2]):
-                with col:
-                    render_comparison(key,500)
+        if compact:
+            for i in range(0,len(selected),2):
+                cols=st.columns(2)
+                for col,key in zip(cols,selected[i:i+2]):
+                    with col:
+                        render_comparison(key,500)
+        else:
+            for key in selected:
+                render_comparison(key,530)
     tv_note()
 
 elif page == "chart":
