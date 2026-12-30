@@ -19,6 +19,8 @@ def L(zh, en):
 
 PAGES = {
     "market": L("全球市场行情", "Global Market Monitor"),
+    "compare": L("多指标比较图", "Benchmark Comparisons"),
+    "chart": L("交互式K线与技术分析", "Interactive Candlestick Charts"),
     "performance": L("指数、ETF与行业", "Indices, ETFs & Sectors"),
     "risk": L("市场风险与情绪", "Risk & Sentiment"),
     "rates": L("利率与债券", "Rates & Bonds"),
@@ -36,25 +38,66 @@ st.title(L("Eurus 市场脉搏", "Eurus Market Pulse"))
 st.caption(L("全球金融市场与宏观经济数据平台", "Global Financial Markets & Macroeconomic Data"))
 
 # These are provider-symbol identifiers, never downloaded from TradingView.
-GLOBAL = [
-    (L("美股与全球", "US & global"), ["FOREXCOM:SPXUSD","FOREXCOM:NSXUSD","FOREXCOM:DJI","INDEX:NKY","INDEX:DEU40","FOREXCOM:UKXGBP"]),
-    (L("中国与香港", "China & HK"), ["SSE:000300","INDEX:HSI","SSE:513100"]),
-    (L("美股ETF", "US ETFs"), ["NASDAQ:QQQ","AMEX:SPY","AMEX:VOO","AMEX:IWM"]),
-    (L("外汇", "FX"), ["TVC:DXY","OANDA:USDCNH","OANDA:EURUSD","OANDA:USDJPY","FX:USDCAD"]),
-    (L("商品与风险", "Commodities & risk"), ["TVC:VIX","OANDA:XAUUSD","TVC:USOIL","TVC:SILVER"]),
+INDEX_GROUPS = [
+    (L("美国主要股指", "Major US indices"), ["FOREXCOM:SPXUSD","FOREXCOM:NSXUSD","FOREXCOM:DJI"]),
+    (L("中国与香港", "China & Hong Kong"), ["SSE:000300","SSE:000001","SSE:000905","SSE:000016","INDEX:HSI"]),
+    (L("欧洲与日本", "Europe & Japan"), ["INDEX:NKY","INDEX:DEU40","FOREXCOM:UKXGBP"]),
+    (L("全球与地区ETF（指数敞口）", "Global & regional ETFs (index exposure)"), ["AMEX:VT","AMEX:VEA","AMEX:VWO","AMEX:EFA","AMEX:EEM","AMEX:EWJ","AMEX:EWC","AMEX:EWG","AMEX:EWA","AMEX:FXI","AMEX:EWZ"]),
+]
+GLOBAL = INDEX_GROUPS + [
+    (L("中美ETF", "US & China-listed ETFs"), ["NASDAQ:QQQ","AMEX:SPY","AMEX:VOO","AMEX:IWM","SSE:513100"]),
+    (L("外汇", "FX"), ["CAPITALCOM:DXY","OANDA:USDCNH","OANDA:EURUSD","OANDA:USDJPY","FX:USDCAD"]),
+    (L("商品与风险", "Commodities & risk"), ["CAPITALCOM:VIX","OANDA:XAUUSD","AMEX:USO","AMEX:SLV"]),
     (L("美股个股", "US stocks"), ["NASDAQ:AAPL","NASDAQ:NVDA","NASDAQ:MSFT","NASDAQ:TSLA","NASDAQ:AMZN"]),
-    (L("数字资产", "Crypto"), ["BITSTAMP:BTCUSD","BITSTAMP:ETHUSD","CRYPTO:XRPUSD"]),
+    (L("数字资产", "Crypto"), ["BITSTAMP:BTCUSD","BITSTAMP:ETHUSD"]),
 ]
 ETF_GROUPS = [
     (L("美国宽基与科技", "US broad market & tech"), ["AMEX:SPY","AMEX:VOO","NASDAQ:QQQ","AMEX:IWM"]),
     (L("中美跨境ETF", "US and China exposure"), ["NASDAQ:QQQ","SSE:513100","AMEX:FXI","AMEX:KWEB"]),
+    INDEX_GROUPS[3],
     (L("行业ETF", "Sector ETFs"), ["AMEX:XLK","AMEX:XLF","AMEX:XLE","AMEX:XLV","AMEX:XLY","AMEX:XLP","AMEX:XLI","AMEX:XLU","AMEX:XLB","AMEX:XLRE","AMEX:XLC"]),
     (L("债券与商品ETF", "Bond & commodity ETFs"), ["NASDAQ:TLT","NASDAQ:IEF","AMEX:GLD","AMEX:SLV","AMEX:USO"]),
 ]
 RISK_GROUPS = [
-    (L("风险代理指标", "Risk proxies"), ["TVC:VIX","TVC:DXY","AMEX:GLD","NASDAQ:TLT","AMEX:SPY"]),
+    (L("风险代理指标", "Risk proxies"), ["CAPITALCOM:VIX","CAPITALCOM:DXY","AMEX:GLD","NASDAQ:TLT","AMEX:SPY"]),
     (L("数字资产", "Digital assets"), ["BITSTAMP:BTCUSD","BITSTAMP:ETHUSD"]),
 ]
+
+# Comparisons use price percentage changes on TradingView's shared scale.
+# ETF proxies and index/reference quotes are explicitly identified as such.
+COMPARE = {
+    "us": (L("美国股市 · 大盘与成长", "US equities · broad market vs growth"),
+           L("基准：SPY（标普500 ETF）；对比 QQQ（纳指100）、IWM（罗素2000）、DIA（道指ETF）。",
+             "Benchmark: SPY (S&P 500 ETF); compare QQQ (Nasdaq-100), IWM (Russell 2000), and DIA (Dow ETF)."),
+           ["AMEX:SPY","NASDAQ:QQQ","AMEX:IWM","AMEX:DIA"]),
+    "china": (L("中国及香港股指", "China & Hong Kong indices"),
+              L("基准：沪深300；对比上证综指、中证500及恒生指数。指数为价格或供应商参考报价。",
+                "Benchmark: CSI 300; compare Shanghai Composite, CSI 500 and Hang Seng. Price indices or provider reference quotes."),
+              ["SSE:000300","SSE:000001","SSE:000905","INDEX:HSI"]),
+    "world": (L("全球市场 · 地区配置", "Global markets · region exposure"),
+              L("基准：VT（全球股票ETF）；对比 SPY（美国）、VEA（发达市场）、VWO（新兴市场）。均为美国上市ETF，而非指数本身。",
+                "Benchmark: VT (global equity ETF); compare SPY (US), VEA (developed ex-US), VWO (emerging markets). US-listed ETFs, not the indices themselves."),
+              ["AMEX:VT","AMEX:SPY","AMEX:VEA","AMEX:VWO"]),
+    "cross": (L("中美跨境 · 纳指100 ETF", "Cross-border · Nasdaq-100 ETFs"),
+              L("基准：QQQ；对比上海上市 513100。人民币和美元计价、时区与交易日不同，价格涨幅差异不等于基金跟踪误差。",
+                "Benchmark: QQQ; compare Shanghai-listed 513100. Different trading currencies, time zones and sessions mean price-return differences are not tracking error."),
+              ["NASDAQ:QQQ","SSE:513100"]),
+    "assets": (L("跨资产 · 股票、黄金与国债", "Cross-asset · equities, gold & Treasuries"),
+               L("基准：SPY；对比 GLD（黄金）、TLT（长期美债）、IEF（中期美债）。均为ETF的市场价格。",
+                 "Benchmark: SPY; compare GLD (gold), TLT (long Treasuries), and IEF (intermediate Treasuries). All are ETF market prices."),
+               ["AMEX:SPY","AMEX:GLD","NASDAQ:TLT","NASDAQ:IEF"]),
+    "sectors": (L("行业轮动 · 相对大盘", "Sector rotation · vs broad market"),
+                L("基准：SPY；对比 XLK（科技）、XLF（金融）、XLE（能源）。",
+                  "Benchmark: SPY; compare XLK (technology), XLF (financials), XLE (energy)."),
+                ["AMEX:SPY","AMEX:XLK","AMEX:XLF","AMEX:XLE"]),
+    "countries": (L("国际股市 · 各国ETF", "International equities · country ETFs"),
+                  L("基准：SPY；对比 EWJ（日本）、EWC（加拿大）、EWG（德国）。均为美元计价的美国上市ETF。",
+                    "Benchmark: SPY; compare EWJ (Japan), EWC (Canada), EWG (Germany). USD-denominated US-listed ETFs."),
+                  ["AMEX:SPY","AMEX:EWJ","AMEX:EWC","AMEX:EWG"]),
+    "tech": (L("科技个股 · 相对纳指100", "Tech stocks · vs Nasdaq-100"),
+             L("基准：QQQ；对比 AAPL、NVDA、MSFT。", "Benchmark: QQQ; compare AAPL, NVDA and MSFT."),
+             ["NASDAQ:QQQ","NASDAQ:AAPL","NASDAQ:NVDA","NASDAQ:MSFT"]),
+}
 
 TV_DOCS = "https://www.tradingview.com/widget-docs/faq/data/"
 TV_MARKETS = "https://www.tradingview.com/widget-docs/markets/"
@@ -76,13 +119,31 @@ def tv_embed(widget, groups=None, extra="", height=600):
 <{tag} {attributes}></{tag}>"""
     components.html(code, height=height+22, scrolling=True)
 
+def advanced_chart(symbol, comparison=None, interval="1D", height=510):
+    # Official generated Web Component settings. All preset symbols are static.
+    attrs=f'symbol="{symbol}" interval="{interval}" allow-symbol-change'
+    if comparison:
+        others=json.dumps([{"symbol": item, "position": "same-scale"} for item in comparison], separators=(",",":"))
+        attrs+=f" chart-type=\"line\" compare-symbols='{others}'"
+    tv_embed("advanced-chart",extra=attrs,height=height)
+
+def render_comparison(key, height=465):
+    title, note, symbols=COMPARE[key]
+    st.markdown(f"#### {title}")
+    st.caption(note)
+    advanced_chart(symbols[0],symbols[1:],height=height)
+
+def compare_note():
+    st.caption(L("同一图内默认使用共同百分比尺度，0% 为所选图表窗口起点的参考水平。行情为价格表现，不一定包含分红；不同市场的币种、交易时段和报价源可能不同。可用图表中的 + 增加比较对象。",
+                 "Comparison charts default to a shared percent scale; 0% is the reference level at the start of the visible chart window. Price performance may exclude distributions; currencies, sessions and feeds differ. Use + in the chart to add symbols."))
+
 def tv_note():
     st.caption(L("来源：TradingView 官方组件。报价实时性和可用性取决于供应商、交易所与市场时段；部分指数/商品为 CFD 或参考报价，不是交易所官方收盘值。本站不下载组件数据。",
                  "Source: official TradingView widgets. Availability and delays depend on providers, exchanges and market hours. Some index/commodity quotes are CFDs or reference prices, not official exchange closes. Widget data is not downloaded."))
-    st.markdown(f"[{L('可用市场与权限','Available markets and rights')}]({TV_MARKETS}) · [{L('行情延迟说明','Data and delays')}]({TV_DOCS})")
+    st.markdown(f"[{L('行情来源与延迟说明','Quote source and delays')}]({TV_DOCS})")
 
 def request_bytes(url, body=None, timeout=15):
-    headers = {"User-Agent": "EurusMarketPulse/3.0 (educational research dashboard)", "Accept": "application/json, application/xml, text/xml, */*"}
+    headers = {"User-Agent": "EurusMarketPulse/4.0 (educational research dashboard)", "Accept": "application/json, application/xml, text/xml, */*"}
     if body is not None:
         headers["Content-Type"] = "application/json"
     req = Request(url, data=body, headers=headers)
@@ -217,13 +278,60 @@ if page == "market":
     st.subheader(L("全球市场行情","Global Market Monitor"))
     st.caption(L("选择任一市场及标的查看最新报价和不同时间范围的历史走势。","Select a market and symbol for the latest available quote and chart across time ranges."))
     tv_embed("market-overview",GLOBAL,height=590)
+    st.markdown(L("### 主要市场比较","### Major market comparisons"))
+    compare_note()
+    left,right=st.columns(2)
+    with left:
+        render_comparison("us",460)
+    with right:
+        render_comparison("china",460)
+    st.caption(L("更多跨地区、行业、资产类别的多线图，请打开「多指标比较图」；个股OHLC及成交量请打开「交互式K线与技术分析」。",
+                 "For region, sector and asset-class comparisons, open Benchmark Comparisons. For individual OHLC and volume, open Interactive Candlestick Charts."))
+    tv_note()
+
+elif page == "compare":
+    st.subheader(L("基准与多指标比较","Benchmarks & Multi-series Comparisons"))
+    compare_note()
+    selected=st.multiselect(L("选择要显示的对比图（可同时选择多个）","Choose comparison charts (multiple selections)"),list(COMPARE),
+                            default=["us","china","world","assets"],format_func=lambda k:COMPARE[k][0],key="comparisons")
+    if selected:
+        for i in range(0,len(selected),2):
+            cols=st.columns(2)
+            for col,key in zip(cols,selected[i:i+2]):
+                with col:
+                    render_comparison(key,500)
+    tv_note()
+
+elif page == "chart":
+    st.subheader(L("高级交互式K线图","Advanced Interactive Candlestick Chart"))
+    st.caption(L("查看开盘、最高、最低、收盘价及成交量；图内可切换时间周期、K线/折线、搜索标的、添加比较对象或技术指标。",
+                 "Inspect open, high, low, close and volume; switch timeframes and chart styles, search symbols, add comparison symbols or technical indicators in the toolbar."))
+    chart_symbols={
+        "NASDAQ:AAPL":L("苹果 AAPL","Apple AAPL"),
+        "NASDAQ:NVDA":L("英伟达 NVDA","NVIDIA NVDA"),
+        "NASDAQ:MSFT":L("微软 MSFT","Microsoft MSFT"),
+        "NASDAQ:QQQ":L("纳指100 ETF QQQ","Nasdaq-100 ETF QQQ"),
+        "AMEX:SPY":L("标普500 ETF SPY","S&P 500 ETF SPY"),
+        "AMEX:IWM":L("罗素2000 ETF IWM","Russell 2000 ETF IWM"),
+        "SSE:000300":L("沪深300","CSI 300"),
+        "SSE:000001":L("上证综合指数","Shanghai Composite"),
+        "INDEX:HSI":L("恒生指数","Hang Seng Index"),
+        "SSE:513100":L("纳指100 ETF 513100","Nasdaq-100 ETF 513100"),
+        "AMEX:GLD":L("黄金ETF GLD","Gold ETF GLD"),
+        "NASDAQ:TLT":L("长期美债ETF TLT","Long Treasury ETF TLT"),
+        "BITSTAMP:BTCUSD":L("比特币 BTC/USD","Bitcoin BTC/USD"),
+    }
+    chosen=st.selectbox(L("快速切换标的","Quick symbol selection"),list(chart_symbols),format_func=chart_symbols.get,key="chart_symbol")
+    advanced_chart(chosen,height=680)
+    st.caption(L("K线表示一个交易周期的开高低收；下方成交量仅在报价源提供时显示。可按图内 + 添加参照对象。",
+                 "Candles show OHLC for a trading interval. Volume is displayed when provided by the feed. Use + in the chart to add a reference instrument."))
     tv_note()
 
 elif page == "performance":
     st.subheader(L("指数与ETF表现","Index & ETF Performance"))
     view=st.radio(L("数据视图","Data view"),["performance","overview"],format_func=lambda x:L("多周期涨跌","Multi-period performance") if x=="performance" else L("最新价格与开高低收","Quotes & OHLC"),horizontal=True,key="perf_view")
     st.caption(L("比较相同资产类别与行业的涨跌；价格收益未必等同于含分红总收益，币种与交易时间不同。","Compare market and sector price changes. Price performance may exclude distributions, and currencies and trading hours differ."))
-    tv_embed("market-data",GLOBAL[:2]+ETF_GROUPS,extra='view="performance"' if view=="performance" else '',height=650)
+    tv_embed("market-data",INDEX_GROUPS[:3]+ETF_GROUPS,extra='view="performance"' if view=="performance" else '',height=650)
     tv_note()
     st.subheader(L("标普500行业热力图","S&P 500 Sector Heatmap"))
     st.caption(L("方块大小对应市值，颜色表示当日价格涨跌。可按行业观察市场内部强弱，颜色不代表买卖建议。","Block size represents market cap; color represents daily price change. Use sectors to observe market breadth; colors do not represent trade recommendations."))
@@ -234,7 +342,7 @@ elif page == "risk":
     st.subheader(L("市场风险与情绪","Market Risk & Sentiment"))
     st.markdown(L("**VIX** 衡量标普500期权隐含的未来约30天预期波动率；越高表示市场预期波动越大，而不一定意味着股价会下跌。","**VIX** measures approximately 30-day expected S&P 500 volatility implied by options. A higher value indicates higher expected volatility, not a certain equity decline."))
     tv_embed("market-overview",RISK_GROUPS,height=540)
-    st.caption(L("TVC:VIX 为 TradingView 风险指标参考报价；如需官方值请访问 Cboe。美元、黄金、债券ETF仅为风险观察维度，不是恐惧贪婪评分。","TVC:VIX is a TradingView reference quote. Visit Cboe for the official index. USD, gold and bonds are risk-monitoring dimensions, not a fear/greed score."))
+    st.caption(L("行情中的 VIX 与 DXY 是 Capital.com 提供的波动率和美元指数 CFD 报价，并非 Cboe 或 ICE 官方指数值。官方 VIX 见下方链接。美元、黄金、债券ETF是风险观察维度，不是恐惧贪婪评分。","VIX and DXY shown here are Capital.com volatility and dollar index CFD quotes, not official Cboe or ICE index levels. Follow the Cboe link below for the official VIX. USD, gold and bonds are risk-monitoring dimensions, not a fear/greed score."))
     st.markdown(f"[{L('Cboe 官方 VIX','Official Cboe VIX')}](https://www.cboe.com/tradable_products/vix/) · [{L('CNN 美股恐惧贪婪指数（外部链接）','CNN stock-market Fear & Greed (external)')}](https://www.cnn.com/markets/fear-and-greed)")
     tv_note()
     st.divider()
